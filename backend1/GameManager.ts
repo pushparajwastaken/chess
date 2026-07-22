@@ -23,7 +23,7 @@ export class GameManager {
         //if he exists we start the game and if he doesn't we make the current user
         //the pending user
         if (this.pendingUser) {
-          //start the game
+            
         } else {
           this.pendingUser = socket;
         }
