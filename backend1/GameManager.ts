@@ -1,6 +1,6 @@
 import type WebSocket from "ws";
-import { INIT_GAME, MOVE } from "./messages";
-import { Game } from "./Game";
+import { INIT_GAME, MOVE } from "./messages.ts";
+import { Game } from "./Game.ts";
 
 export class GameManager {
   private games: Game[];

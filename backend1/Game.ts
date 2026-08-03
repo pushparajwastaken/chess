@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import type WebSocket from "ws";
-import { GAME_OVER, INIT_GAME, MOVE } from "./messages";
+import { GAME_OVER, INIT_GAME, MOVE } from "./messages.ts";
 
 export class Game {
   public player1: WebSocket;
