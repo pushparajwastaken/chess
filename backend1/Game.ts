@@ -6,13 +6,15 @@ export class Game {
   public player1: WebSocket;
   public player2: WebSocket;
   public board: Chess;
-  private StartTime: Date;
+  private startTime: Date;
   private moveCount = 0;
+
   constructor(player1: WebSocket, player2: WebSocket) {
     this.player1 = player1;
     this.player2 = player2;
     this.board = new Chess();
-    this.StartTime = new Date();
+    this.startTime = new Date();
+
     this.player1.send(
       JSON.stringify({
         type: INIT_GAME,
@@ -21,6 +23,7 @@ export class Game {
         },
       }),
     );
+
     this.player2.send(
       JSON.stringify({
         type: INIT_GAME,
@@ -30,64 +33,55 @@ export class Game {
       }),
     );
   }
+
   makeMove(
     socket: WebSocket,
     move: {
       from: string;
       to: string;
-      promotion?: string | undefined;
+      promotion?: string;
     },
   ) {
-    //validatev the type of move using zod
+    // Ensure it's the correct player's turn
     if (this.moveCount % 2 === 0 && socket !== this.player1) {
       return;
     }
+
     if (this.moveCount % 2 === 1 && socket !== this.player2) {
       return;
     }
-    console.log("did not early return");
 
     try {
       this.board.move(move);
-    } catch (e) {
-      console.log(e);
+    } catch (err) {
+      console.error("Invalid move:", err);
+      return;
+    }
 
-      return;
-    }
-    //is this the users move
-    //is it a vaild move
-    //update the board
-    // push the move
-    //check if the game is over
-    console.log("move success");
-    if (this.board.isGameOver()) {
-      //send the messaage to both the players
-      this.player1.emit(
-        JSON.stringify({
-          type: GAME_OVER,
-          payload: {
-            winner: this.board.turn() === "w" ? "black" : "white",
-          },
-        }),
-      );
-      return;
-    }
-    if (this.board.moves.length % 2 == 1) {
-      this.player1.send(
-        JSON.stringify({
-          type: MOVE,
-          player2: move,
-        }),
-      );
-    } else {
-      this.player2.send(
-        JSON.stringify({
-          type: MOVE,
-          player1: move,
-        }),
-      );
-    }
     this.moveCount++;
-    //send the updated board to both players
+
+    // Send the move to both players
+    const moveMessage = JSON.stringify({
+      type: MOVE,
+      payload: move,
+    });
+
+    this.player1.send(moveMessage);
+    this.player2.send(moveMessage);
+
+    // Check for game over
+    if (this.board.isGameOver()) {
+      const winner = this.board.turn() === "w" ? "black" : "white";
+
+      const gameOverMessage = JSON.stringify({
+        type: GAME_OVER,
+        payload: {
+          winner,
+        },
+      });
+
+      this.player1.send(gameOverMessage);
+      this.player2.send(gameOverMessage);
+    }
   }
 }

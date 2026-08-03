@@ -41,7 +41,7 @@ export class GameManager {
         );
         if (game) {
           console.log("Inside make move");
-          game.makeMove(socket, message.move);
+          game.makeMove(socket, message.payload.move);
         }
       }
     });

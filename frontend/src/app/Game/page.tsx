@@ -8,9 +8,9 @@ export const MOVE = "move";
 export const GAME_OVER = "game_over";
 export default function Game() {
   const socket = useSocket();
-  const chessRef = useRef(new Chess());
+  const [chess, setChess] = useState(new Chess());
 
-  const [board, setBoard] = useState(chessRef.current.board());
+  const [board, setBoard] = useState(chess.board());
   useEffect(() => {
     if (!socket) {
       return;
@@ -20,13 +20,14 @@ export default function Game() {
       console.log(message);
       switch (message.type) {
         case INIT_GAME:
-          chessRef.current = new Chess();
-          setBoard(chessRef.current.board());
+          setBoard(chess.board());
           break;
 
         case MOVE:
-          chessRef.current.move(message.payload);
-          setBoard(chessRef.current.board());
+          console.log(message.payload);
+
+          chess.move(message.payload);
+          setBoard(chess.board());
           break;
         case GAME_OVER:
           console.log("Game over");
@@ -40,7 +41,12 @@ export default function Game() {
       <div className="pt-8 max-w-5xl w-full">
         <div className=" grid grid-cols-6  gap-4">
           <div className="col-span-4  w-full flex justify-center">
-            <ChessBoard board={board} socket={socket} />
+            <ChessBoard
+              chess={chess}
+              board={board}
+              setBoard={setBoard}
+              socket={socket}
+            />
           </div>
           <div className="col-span-2  w-full flex justify-center items-center">
             <button

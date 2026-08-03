@@ -1,17 +1,22 @@
 "use client";
-import { Color, PieceSymbol, Square } from "chess.js";
+import { MOVE } from "@/app/Game/page";
+import { Chess, Color, PieceSymbol, Square } from "chess.js";
 import { useState } from "react";
 
 export const ChessBoard = ({
   board,
+  chess,
   socket,
+  setBoard,
 }: {
+  chess: any;
   board: ({
     square: Square;
     type: PieceSymbol;
     color: Color;
   } | null)[][];
   socket: WebSocket;
+  setBoard: any;
 }) => {
   const [from, setFrom] = useState<Square | null>(null);
   const [to, setTo] = useState<Square | null>(null);
@@ -22,22 +27,30 @@ export const ChessBoard = ({
         return (
           <div key={i} className="flex">
             {row.map((square, j) => {
+              const squareRepresentation = (String.fromCharCode(97 + (j % 8)) +
+                "" +
+                (8 - i)) as Square;
               return (
                 <div
                   onClick={() => {
+                    console.log("Clicked:", squareRepresentation);
                     if (!from) {
-                      setFrom(square?.square ?? null);
+                      setFrom(squareRepresentation);
                     } else {
-                      setTo(square?.square ?? null);
+                      console.log("Moving", from, "->", squareRepresentation);
                       socket.send(
                         JSON.stringify({
-                          type: "move",
+                          type: MOVE,
                           payload: {
-                            from,
-                            to,
+                            move: {
+                              from,
+                              to: squareRepresentation,
+                            },
                           },
                         }),
                       );
+
+                      setFrom(null);
                     }
                   }}
                   key={j}
