@@ -9,7 +9,7 @@ export const GAME_OVER = "game_over";
 export default function Game() {
   const socket = useSocket();
   const [chess, setChess] = useState(new Chess());
-
+  const [started, setStarted] = useState(false);
   const [board, setBoard] = useState(chess.board());
   useEffect(() => {
     if (!socket) {
@@ -21,6 +21,7 @@ export default function Game() {
       switch (message.type) {
         case INIT_GAME:
           setBoard(chess.board());
+          setStarted(true);
           break;
 
         case MOVE:
@@ -49,19 +50,21 @@ export default function Game() {
             />
           </div>
           <div className="col-span-2  w-full flex justify-center items-center">
-            <button
-              className="bg-blue-500 hover:bg-blue-800 text-white font-bold py-2
+            {!started && (
+              <button
+                className="bg-blue-500 hover:bg-blue-800 text-white font-bold py-2
             px-4 rounded"
-              onClick={() => {
-                socket.send(
-                  JSON.stringify({
-                    type: INIT_GAME,
-                  }),
-                );
-              }}
-            >
-              Play
-            </button>
+                onClick={() => {
+                  socket.send(
+                    JSON.stringify({
+                      type: INIT_GAME,
+                    }),
+                  );
+                }}
+              >
+                Play
+              </button>
+            )}
           </div>
         </div>
       </div>

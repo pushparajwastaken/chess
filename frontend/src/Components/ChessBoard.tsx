@@ -58,7 +58,14 @@ export const ChessBoard = ({
                 >
                   <div className="flex justify-center h-full w-full">
                     <div className="h-full justify-center flex flex-col">
-                      {square ? square.type : ""}
+                      {square && (
+                        <img
+                          src={`/${square.color}${square.type}.png`}
+                          alt={`${square.color}${square.type}`}
+                          className="w-full h-full object-contain p-1"
+                          draggable={false}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
