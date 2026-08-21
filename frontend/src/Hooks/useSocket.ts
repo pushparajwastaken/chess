@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const url = process.env.NEXT_PUBLIC_WS_URL;
+const url = process.env.WS_URL;
 
 export const useSocket = () => {
   const [socket, setSocket] = useState<WebSocket | null>(null);
