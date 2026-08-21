@@ -1,25 +1,20 @@
 "use client";
 import { MOVE } from "@/app/Game/page";
-import { Chess, Color, PieceSymbol, Square } from "chess.js";
+import { Color, PieceSymbol, Square } from "chess.js";
 import { useState } from "react";
 
 export const ChessBoard = ({
   board,
-  chess,
   socket,
-  setBoard,
 }: {
-  chess: any;
   board: ({
     square: Square;
     type: PieceSymbol;
     color: Color;
   } | null)[][];
   socket: WebSocket;
-  setBoard: any;
 }) => {
   const [from, setFrom] = useState<Square | null>(null);
-  const [to, setTo] = useState<Square | null>(null);
 
   return (
     <div className="text-mono text-white">

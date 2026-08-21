@@ -2,6 +2,12 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Create your env file:
+
+```bash
+cp env.example .env
+```
+
 First, run the development server:
 
 ```bash
@@ -15,6 +21,20 @@ bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Environment
+
+```bash
+NEXT_PUBLIC_WS_URL=ws://localhost:8080
+```
+
+For production, set this in your frontend host to your deployed backend WebSocket URL:
+
+```bash
+NEXT_PUBLIC_WS_URL=wss://your-backend-domain
+```
+
+Use `wss://` when the frontend is deployed on HTTPS, otherwise the browser will block the WebSocket connection as mixed content.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

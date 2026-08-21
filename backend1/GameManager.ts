@@ -17,10 +17,30 @@ export class GameManager {
   }
   removeUser(socket: WebSocket) {
     this.users = this.users.filter((user) => user != socket);
+    this.games = this.games.filter(
+      (game) => game.player1 !== socket && game.player2 !== socket,
+    );
+
+    if (this.pendingUser === socket) {
+      this.pendingUser = null;
+    }
   }
   private addHandler(socket: WebSocket) {
     socket.on("message", (data) => {
-      const message = JSON.parse(data.toString());
+      let message;
+
+      try {
+        message = JSON.parse(data.toString());
+      } catch {
+        socket.send(
+          JSON.stringify({
+            type: "error",
+            payload: { message: "Invalid JSON" },
+          }),
+        );
+        return;
+      }
+
       if (message.type == INIT_GAME) {
         //we check if the pending user exists or not
         //if he exists we start the game and if he doesn't we make the current user

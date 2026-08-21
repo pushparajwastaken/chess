@@ -1,22 +1,24 @@
 "use client";
 import { ChessBoard } from "@/Components/ChessBoard";
 import { useSocket } from "@/Hooks/useSocket";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Chess } from "chess.js";
 export const INIT_GAME = "init_game";
 export const MOVE = "move";
 export const GAME_OVER = "game_over";
 export default function Game() {
   const socket = useSocket();
-  const [chess, setChess] = useState(new Chess());
+  const [chess] = useState(() => new Chess());
   const [started, setStarted] = useState(false);
-  const [board, setBoard] = useState(chess.board());
+  const [board, setBoard] = useState(() => chess.board());
   useEffect(() => {
     if (!socket) {
       return;
     }
-    socket.onmessage = (event) => {
+
+    const handleMessage = (event: MessageEvent) => {
       const message = JSON.parse(event.data);
+
       console.log(message);
       switch (message.type) {
         case INIT_GAME:
@@ -35,7 +37,13 @@ export default function Game() {
           break;
       }
     };
-  }, [socket]);
+
+    socket.addEventListener("message", handleMessage);
+
+    return () => {
+      socket.removeEventListener("message", handleMessage);
+    };
+  }, [socket, chess]);
   if (!socket) return <div>Connecting....</div>;
   return (
     <div className="justify-center flex">
@@ -43,9 +51,7 @@ export default function Game() {
         <div className=" grid grid-cols-6  gap-4">
           <div className="col-span-4  w-full flex justify-center">
             <ChessBoard
-              chess={chess}
               board={board}
-              setBoard={setBoard}
               socket={socket}
             />
           </div>
