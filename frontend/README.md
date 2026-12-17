@@ -1,56 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend
 
-## Getting Started
+The chess website, built with Next.js and React. It needs the game server in `../backend1` to play a game. See the [root README](../README.md) for how to run both and how to deploy.
 
-Create your env file:
+## Run
 
 ```bash
+bun install
 cp env.example .env
+bun run dev
 ```
 
-First, run the development server:
+Open http://localhost:3000.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use Bun only. `bun.lock` is the only lockfile.
 
 ## Environment
 
+| Name | Meaning |
+|---|---|
+| `NEXT_PUBLIC_WS_URL` | Address of the game server, for example `ws://localhost:8080` |
+
+Use a `wss://` address when the website uses HTTPS. Browsers block `ws://` there.
+
+The value is built into the website, so rebuild after you change it.
+
+## Checks
+
 ```bash
-NEXT_PUBLIC_WS_URL=ws://localhost:8080
+bun run typecheck
+bun run lint
+bun run test
+bun run build
 ```
 
-For production, set this in your frontend host to your deployed backend WebSocket URL:
+Typecheck and tests import types from `../backend1/protocol.ts`, so keep both folders checked out.
 
-```bash
-NEXT_PUBLIC_WS_URL=wss://your-backend-domain
-```
+## Where things are
 
-Use `wss://` when the frontend is deployed on HTTPS, otherwise the browser will block the WebSocket connection as mixed content.
+| Path | What it holds |
+|---|---|
+| `src/app/` | Pages: `/` (home), `/play`, the error page and the not-found page. `/Game` redirects to `/play` |
+| `src/components/chess/` | Board, pieces and promotion picker |
+| `src/components/game/` | Lobby, player panels, move list, controls and result |
+| `src/components/ui/` | Shared buttons, dialogs and icons |
+| `src/lib/` | Server messages, game state and the WebSocket connection |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Security headers are set in `next.config.ts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Next.js version
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`next` is pinned to 16.4.6 on purpose. Windows Application Control blocked the 16.5.2 compiler on a development PC, and 16.4.6 is outside the range of the known security advisories. Before upgrading, check that `bun run build` still works on Windows.
